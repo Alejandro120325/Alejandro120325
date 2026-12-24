@@ -157,13 +157,13 @@
   <rect x="26" y="366" width="1148" height="75" rx="14" class="panel"/>
   <text x="46" y="390" class="mono muted" font-size="10" letter-spacing="1.5">FEATURED SYSTEMS</text>
   <g class="sans" font-size="13" font-weight="700">
-    <g><circle cx="54" cy="415" r="4" fill="#d4af37" class="spark"/><text x="67" y="420" class="white">FOLIO</text><text x="126" y="420" class="mono muted" font-size="10" font-weight="400">COMMERCE</text></g>
-    <path d="M250 388V426" class="hair"/>
-    <g><circle cx="282" cy="415" r="4" fill="#d4af37" class="spark s2"/><text x="295" y="420" class="white">GEOKIPU</text><text x="376" y="420" class="mono muted" font-size="10" font-weight="400">GEO · PRIVACY</text></g>
-    <path d="M522 388V426" class="hair"/>
-    <g><circle cx="554" cy="415" r="4" fill="#d4af37" class="spark s3"/><text x="567" y="420" class="white">EDUCOSMOS</text><text x="671" y="420" class="mono muted" font-size="10" font-weight="400">3D LEARNING</text></g>
-    <path d="M818 388V426" class="hair"/>
-    <g><circle cx="850" cy="415" r="4" fill="#d4af37" class="spark"/><text x="863" y="420" class="white">MUSEO</text><text x="927" y="420" class="mono muted" font-size="10" font-weight="400">CULTURE · MOTION</text></g>
+    <g><circle cx="54" cy="415" r="4" fill="#d4af37" class="spark"/><text x="67" y="420" class="white">VIGÍA IESS</text><text x="146" y="420" class="mono muted" font-size="10" font-weight="400">ANTI-PHISHING · AI</text></g>
+    <path d="M284 388V426" class="hair"/>
+    <g><circle cx="316" cy="415" r="4" fill="#d4af37" class="spark s2"/><text x="329" y="420" class="white">FOLIO</text><text x="375" y="420" class="mono muted" font-size="10" font-weight="400">COMMERCE</text></g>
+    <path d="M484 388V426" class="hair"/>
+    <g><circle cx="516" cy="415" r="4" fill="#d4af37" class="spark s3"/><text x="529" y="420" class="white">GEOKIPU</text><text x="597" y="420" class="mono muted" font-size="10" font-weight="400">GEO · PRIVACY</text></g>
+    <path d="M740 388V426" class="hair"/>
+    <g><circle cx="772" cy="415" r="4" fill="#d4af37" class="spark"/><text x="785" y="420" class="white">EDUCOSMOS</text><text x="884" y="420" class="mono muted" font-size="10" font-weight="400">3D LEARNING</text></g>
   </g>
 
   <!-- Infinite ticker -->

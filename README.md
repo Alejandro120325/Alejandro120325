@@ -7,6 +7,7 @@
 <p align="center">
   <strong>Estudiante de Ingeniería en Ciencias de la Computación</strong><br />
   Construyo productos que unen ingeniería, diseño y experiencias interactivas.<br />
+  🏆 Top 2 del Reto 1 · Hackatón Código Confianza 2026 del IESS<br />
   📍 Quito, Ecuador · UTC−5
 </p>
 
@@ -28,12 +29,15 @@
 
 Soy **Jairo Alejandro Ojeda Herrera**, estudiante de **Ingeniería en Ciencias de la Computación** en la Universidad Politécnica Salesiana. Desarrollo soluciones full-stack con una idea clara: la tecnología debe ser sólida por dentro, intuitiva por fuera y útil para quien la utiliza.
 
+También trabajo en **marketing y publicidad** para la pastelería [**Sweet and Waffles**](https://www.instagram.com/sweetandwaffles/).
+
 ```typescript
 const alejandro = {
   ubicacion: "Quito, Ecuador 🇪🇨",
   construye: ["aplicaciones full-stack", "experiencias web interactivas", "sistemas distribuidos"],
+  trabaja: "marketing y publicidad en Sweet and Waffles 🧇",
   cuida: ["arquitectura", "rendimiento", "seguridad", "UI/UX"],
-  explora: ["cloud", "inteligencia artificial", "visualización 3D"],
+  explora: ["ciberseguridad", "inteligencia artificial", "cloud", "visualización 3D"],
   principio: "Código limpio. Diseño intencional. Mejora continua."
 };
 ```
@@ -63,7 +67,41 @@ const alejandro = {
 
 <p align="center"><sub>Una visualización animada de cómo convierto contexto en arquitectura, código verificado e impacto.</sub></p>
 
+## 🏆 Logro destacado
+
+<table>
+  <tr>
+    <td>
+      <strong>Hackatón Código Confianza 2026 · IESS</strong><br />
+      <strong>Finalista y top 2 del Reto 1:</strong> «Seguridad inteligente, cultura consciente».<br /><br />
+      Con el equipo <strong>LOS-J</strong> de la Universidad Politécnica Salesiana desarrollamos <a href="https://github.com/Alejandro120325/vigia-iess"><strong>Vigía IESS</strong></a> durante las 18 horas del evento (Quito, 26 y 27 de noviembre) y la llevamos a la final del 30 de noviembre. Participaron 11 equipos y solo dos por reto llegaron a la final.<br /><br />
+      <a href="https://itahora.com/2026/12/08/el-iess-premia-tres-propuestas-estudiantiles-en-codigo-confianza/">Leer sobre el evento en IT Ahora ↗</a>
+    </td>
+  </tr>
+</table>
+
 ## 🚀 Proyectos seleccionados
+
+### 🛡️ Vigía IESS — Detección de phishing explicable y accesible
+
+<p align="center">
+  <a href="https://github.com/Alejandro120325/vigia-iess"><img src="./assets/vigia-iess.png" alt="Pantalla principal de Vigía IESS" width="100%" /></a>
+</p>
+
+Prototipo educativo que revisa correos sospechosos (PDF, EML o texto) y explica **por qué** podrían ser phishing. Creado en equipo para la hackatón del IESS.
+
+- **Análisis explicable:** 11 reglas de indicios, con evidencia y recomendación para cada uno, y modelos ONNX como señal complementaria.
+- **Privacidad por diseño:** todo se procesa localmente, sin visitar enlaces ni ejecutar adjuntos.
+- **Accesibilidad:** avatar 3D, lector de voz, alto contraste y ajuste del tamaño del texto.
+- **Calidad:** pruebas automatizadas en GitHub Actions para Python 3.10, 3.11 y 3.12.
+
+`Python` · `Flask` · `scikit-learn` · `ONNX Runtime` · `JavaScript` · `GitHub Actions`
+
+<img src="https://img.shields.io/github/commit-activity/t/Alejandro120325/vigia-iess?style=flat-square&amp;label=commits&amp;color=D4AF37&amp;labelColor=0D1117" alt="Total de commits de Vigía IESS" /> <img src="https://img.shields.io/github/last-commit/Alejandro120325/vigia-iess?style=flat-square&amp;label=%C3%BAltimo%20commit&amp;color=D4AF37&amp;labelColor=0D1117" alt="Fecha del último commit de Vigía IESS" />
+
+**[Explorar código →](https://github.com/Alejandro120325/vigia-iess)**
+
+---
 
 ### 📚 FOLIO — Librería digital full-stack
 
@@ -103,11 +141,28 @@ Recorrido web responsivo con narrativa visual, galería multimedia, evaluación 
 
 **[Ver demo ↗](https://alejandro120325.github.io/MUSEO/)** · **[Explorar código →](https://github.com/Alejandro120325/MUSEO)**
 
+### 🧪 Laboratorio: sistemas distribuidos e IA
+
+| Proyecto | Qué demuestra | Tecnologías |
+| :-- | :-- | :-- |
+| [**MFA con Telegram**](https://github.com/Alejandro120325/Pyro4_Telegram) | Inicio de sesión en dos pasos con códigos de un solo uso y contraseñas PBKDF2 | `Pyro4` · `SQLite` |
+| [**Pong Neon**](https://github.com/Alejandro120325/Pong-UDP-Multihilo-Pygame) | Juego multijugador en tiempo real entre dos computadoras | `Pygame` · `UDP` |
+| [**Master–Worker**](https://github.com/Alejandro120325/Taller_Sockets_Master_Worker) | Reparto de tareas, heartbeats y detección de fallos | `TCP / UDP` · `Hilos` |
+| [**Red neuronal XOR**](https://github.com/Alejandro120325/Practica_04_MLP_XOR) | Red multicapa 2–2–1 entrenada con backpropagation | `Python` · `Jupyter` |
+
 <div align="center">
 
 <strong><a href="https://github.com/Alejandro120325?tab=repositories">Ver todos mis proyectos →</a></strong>
 
 </div>
+
+## 💼 Experiencia
+
+### 🧇 Sweet and Waffles — Marketing y publicidad
+
+Trabajo en el área de marketing y publicidad de esta pastelería.
+
+**[Ver Instagram ↗](https://www.instagram.com/sweetandwaffles/)**
 
 ## 🧰 Stack tecnológico
 
@@ -119,7 +174,7 @@ Recorrido web responsivo con narrativa visual, galería multimedia, evaluación 
 
 <p><strong>Backend, datos y experiencias</strong></p>
 
-<img src="https://skillicons.dev/icons?i=nodejs,express,postgres,supabase,mysql,threejs,docker,aws&amp;theme=dark&amp;perline=8" alt="Node.js, Express, PostgreSQL, Supabase, MySQL, Three.js, Docker y AWS" />
+<img src="https://skillicons.dev/icons?i=nodejs,express,flask,spring,postgres,mongodb,supabase,mysql,sklearn,threejs,docker,aws&amp;theme=dark&amp;perline=6" alt="Node.js, Express, Flask, Spring, PostgreSQL, MongoDB, Supabase, MySQL, scikit-learn, Three.js, Docker y AWS" />
 
 <p><strong>Herramientas</strong></p>
 
@@ -129,8 +184,9 @@ Recorrido web responsivo con narrativa visual, galería multimedia, evaluación 
 
 ## 🧭 En qué estoy trabajando
 
-- 🧵 **Sistemas distribuidos:** [comunicación cliente-servidor y concurrencia](https://github.com/Alejandro120325/Taller-Grupal-Sockets-Multihilo) con sockets multihilo en Python.
-- 🧠 **Inteligencia artificial:** [fundamentos de Python y NumPy](https://github.com/Alejandro120325/Practica_01_IA) en notebooks reproducibles.
+- 🛡️ **Ciberseguridad aplicada:** detección de phishing explicable y cultura digital con [Vigía IESS](https://github.com/Alejandro120325/vigia-iess).
+- 🧠 **Inteligencia artificial:** del [perceptrón](https://github.com/Alejandro120325/Practica_03_El_Perceptron) a las [redes multicapa](https://github.com/Alejandro120325/Practica_04_MLP_XOR), implementados paso a paso.
+- 🧵 **Sistemas distribuidos:** [microservicios con gRPC](https://github.com/Alejandro120325/-Trabajo-en-Clases-gRPC-ejercicios-1-y-2), objetos remotos con Pyro4 y sockets multihilo.
 - ☁️ **Arquitectura cloud:** despliegue y separación de frontend, API y persistencia para aplicaciones full-stack.
 - 🎨 **Experiencias interactivas:** visualización 3D, motion design y accesibilidad aplicada a productos web.
 
