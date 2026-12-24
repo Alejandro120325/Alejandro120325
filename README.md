@@ -254,32 +254,12 @@ Trabajo en el área de marketing y publicidad de esta pastelería.
   <sub>El dashboard se regenera automáticamente cada día mediante GitHub Actions.</sub>
 </p>
 
-<table>
-  <tr>
-    <th align="center"><code>01 / PERFORMANCE OVERVIEW</code></th>
-  </tr>
-  <tr>
-    <td align="center">
-      <img width="495" src="./assets/generated/github-stats.svg" alt="Resumen actualizado de estrellas, commits, pull requests, issues y contribuciones" />
-    </td>
-  </tr>
-  <tr>
-    <th align="center"><code>02 / CONTRIBUTION STREAK</code></th>
-  </tr>
-  <tr>
-    <td align="center">
-      <img width="495" src="./assets/generated/contribution-streak.svg" alt="Racha actualizada de contribuciones de Alejandro" />
-    </td>
-  </tr>
-  <tr>
-    <th align="center"><code>03 / LANGUAGE ANALYTICS</code></th>
-  </tr>
-  <tr>
-    <td align="center">
-      <img width="495" src="./assets/generated/top-languages.svg" alt="Distribución actualizada de lenguajes en repositorios públicos" />
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/generated/telemetria-movil.svg" />
+    <img src="./assets/generated/telemetria.svg" alt="Commits, contribuciones, rachas, estrellas, pull requests, issues y lenguajes más usados, actualizados cada día" width="100%" />
+  </picture>
+</p>
 
 ### 🐍 Contribution stream
 

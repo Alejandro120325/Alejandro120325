@@ -1,28 +1,27 @@
 """Genera las ilustraciones animadas del README (assets/arte/*.svg).
 
 Uso:
-    npm i @fontsource/bricolage-grotesque
     pip install fonttools
-    python scripts/arte_perfil.py node_modules/@fontsource/bricolage-grotesque/files
+    python scripts/arte_perfil.py
 
 El texto se convierte en trazos para que se vea igual en cualquier dispositivo.
 Cada pieza sale en dos tamaños: escritorio (1200 px) y móvil (600 px).
 Con "reducir movimiento" activado solo se detienen los desplazamientos grandes (.mv).
 """
-import math, pathlib, random, sys
+import math, pathlib, random
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
-SRC = pathlib.Path(sys.argv[1])
+SRC = pathlib.Path(__file__).resolve().parent / "fuentes"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "arte"
 OUT.mkdir(parents=True, exist_ok=True)
 NOCHE, INDIGO, BRASA, ORO, NIEVE, ALERTA, OK = "#0A0F24", "#1C2554", "#D9713C", "#F2C14E", "#EEF2FF", "#FF7A66", "#7FD6A4"
 SUAVE = "#A9B4DC"
 
 class Fuente:
-    def __init__(self, peso):
-        self.f = TTFont(SRC / f"bricolage-grotesque-latin-{peso}-normal.woff")
+    def __init__(self, archivo):
+        self.f = TTFont(SRC / f"{archivo}-normal.woff")
         self.g, self.c, self.h = self.f.getGlyphSet(), self.f.getBestCmap(), self.f["hmtx"]
         self.u = self.f["head"].unitsPerEm
     def ancho(self, s, z): return sum(self.h[self.c[ord(ch)]][0] for ch in s) * z / self.u
@@ -31,7 +30,7 @@ class Fuente:
         e = z / self.u
         self.g[self.c[ord(ch)]].draw(TransformPen(p, (e, 0, 0, -e, x, y)))
         return p.getCommands()
-F = {p: Fuente(p) for p in (500, 800)}
+F = {500: Fuente("bricolage-grotesque-latin-500"), 800: Fuente("bricolage-grotesque-latin-800"), "mono": Fuente("jetbrains-mono-latin-500")}
 
 def T(s, x, y, z, color=NIEVE, peso=500, ancla="i", extra=""):
     f = F[peso]; w = f.ancho(s, z)
@@ -79,60 +78,132 @@ def teleferico(x1, y1, x2, y2, dur=26):
 LZ = ".lz{animation:lz 7s ease-in-out infinite}@keyframes lz{0%,100%{opacity:.95}45%{opacity:.25}60%{opacity:1}}"
 
 # ---------- Banner ----------
+VERDE, CIAN = "#7FD6A4", "#6FC8F0"
+CODIGO = [  # (sangría, [(texto, color)])
+    (0, [("correo", NIEVE), (" = ", SUAVE), ("leer", CIAN), ("(", SUAVE), ('"P01.eml"', VERDE), (")", SUAVE)]),
+    (0, [("indicios", NIEVE), (" = ", SUAVE), ("analizar", CIAN), ("(correo)", SUAVE)]),
+    (0, [("if ", ORO), ("indicios", NIEVE), (":", SUAVE)]),
+    (4, [("avisar", CIAN), ("(indicios)", SUAVE)]),
+    None,
+    (0, [("> python vigia.py", SUAVE)]),
+    (0, [("6 indicios: es phishing", ALERTA)]),
+]
+
+def ventana(x, y, w, h, z, alto, dur):
+    """Editor donde el programa se escribe línea a línea y al final se ejecuta."""
+    o = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="#0B1230" stroke="#3B4A8C" stroke-width="1.5"/>'
+         f'<path d="M{x} {y+34}H{x+w}" stroke="#3B4A8C"/>' + "".join(f'<circle cx="{x+20+k*18}" cy="{y+17}" r="5" fill="{c}"/>' for k, c in enumerate((ALERTA, ORO, VERDE)))
+         + T("vigia.py", x + w - 16, y + 23, z * .86, SUAVE, "mono", "f"))
+    css, cw, yy, t = "", F["mono"].ancho("0", z), y + 34 + alto, 3
+    for k, fila in enumerate(CODIGO):
+        if fila is None:
+            o += f'<path d="M{x+16} {yy-alto*.35:.0f}H{x+w-16}" stroke="#26346F"/>'; yy += alto * .7; t += 3; continue
+        n = fila[0]; xx = x + 18 + n * cw; largo = sum(len(a) for a, _ in fila[1])
+        g = ""
+        for a, c in fila[1]:
+            g += T(a, xx, yy, z, c, "mono"); xx += len(a) * cw
+        f = t + largo * .34
+        css += f"@keyframes k{k}{{0%,{t:.1f}%{{transform:scaleX(0)}}{f:.1f}%,96%{{transform:scaleX(1)}}96.1%,100%{{transform:scaleX(0)}}}}.k{k}{{transform-box:fill-box;transform-origin:left;animation:k{k} {dur}s steps({largo}) infinite}}"
+        o += f'<clipPath id="k{k}"><rect x="{x+18+n*cw:.1f}" y="{yy-z:.1f}" width="{largo*cw:.1f}" height="{z*1.45:.1f}" class="k{k}"/></clipPath><g clip-path="url(#k{k})">{g}</g>'
+        t = f + 2.5; yy += alto
+    o += f'<rect x="{x+18+23*cw+5:.0f}" y="{yy-alto-z*.82:.0f}" width="{cw:.0f}" height="{z:.0f}" fill="{ORO}" class="cur"/>'
+    return o, css + ".cur{animation:cur 1.1s steps(2,jump-none) infinite}@keyframes cur{to{opacity:0}}"
+
+def rack(x, y, w, n, sem):
+    r = random.Random(sem); h = n * 27 + 14
+    o = f'<rect x="{x}" y="{y-h}" width="{w}" height="{h}" rx="6" fill="#070C22" stroke="#4A5BA8" stroke-width="2"/>'
+    for k in range(n):
+        yy = y - h + 9 + k * 27
+        o += f'<rect x="{x+7}" y="{yy}" width="{w-14}" height="21" rx="3" fill="#18235A"/><path d="M{x+w-38} {yy+7}h24M{x+w-38} {yy+14}h24" stroke="#4A5BA8" stroke-width="2.5"/>'
+        for m in range(3):
+            o += f'<circle cx="{x+18+m*12}" cy="{yy+10.5}" r="3.4" fill="{r.choice((VERDE, VERDE, ORO, CIAN))}" class="led" style="animation-delay:-{r.random()*3:.2f}s;animation-duration:{.9+r.random()*1.9:.2f}s"/>'
+    return o
+
+def chip(cx, cy, l):
+    m = l / 2; pin = ""
+    for k in range(5):
+        d = -m + l * (k + .5) / 5
+        pin += f"M{cx+d:.0f} {cy-m-11}V{cy-m}M{cx+d:.0f} {cy+m}V{cy+m+11}M{cx-m-11} {cy+d:.0f}H{cx-m}M{cx+m} {cy+d:.0f}H{cx+m+11}"
+    q = m * .5
+    return (f'<circle cx="{cx}" cy="{cy}" r="{l*1.15:.0f}" fill="url(#halo)" class="lat"/><path d="{pin}" stroke="{ORO}" stroke-width="5"/><rect x="{cx-m}" y="{cy-m}" width="{l}" height="{l}" rx="9" fill="#141C48" stroke="{ORO}" stroke-width="3"/>'
+            f'<rect x="{cx-m*.62:.0f}" y="{cy-m*.62:.0f}" width="{l*.62:.0f}" height="{l*.62:.0f}" rx="5" fill="{ORO}" class="nuc"/>'
+            f'<path d="M{cx-q*.5} {cy-q*.62}l{-q*.55} {q*.62}l{q*.55} {q*.62}M{cx+q*.5} {cy-q*.62}l{q*.55} {q*.62}l{-q*.55} {q*.62}" fill="none" stroke="{NOCHE}" stroke-width="{l*.05:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+def base_datos(cx, y, r, n):
+    e, a = r * .3, 25; o = ""
+    for k in range(n):
+        yy = y - k * a
+        o += (f'<path d="M{cx-r} {yy-a+4}V{yy}A{r} {e:.0f} 0 0 0 {cx+r} {yy}V{yy-a+4}Z" fill="#18235A" stroke="{CIAN}" stroke-width="2"/>'
+              f'<ellipse cx="{cx}" cy="{yy-a+4}" rx="{r}" ry="{e:.0f}" fill="#22307A" stroke="{CIAN}" stroke-width="2"/><circle cx="{cx+r-14}" cy="{yy+1}" r="3.4" fill="{VERDE}" class="led" style="animation-delay:-{k*.5}s"/>')
+    return o
+
+def malla(cx, cima, base, ancho, filas=9, cols=22):
+    """Cotopaxi como malla de alambre, con una onda de luz que lo sube."""
+    def y(u, v): return base - (base - cima) * (max(0, 1 - abs(u)) ** 1.5) * (1 - v * .82) + v * 34 + 3 * math.sin(u * 17 + v * 9)
+    o = ""
+    for k in range(filas):
+        v = k / (filas - 1)
+        d = "L".join(f"{cx+(i/cols*2-1)*ancho*(1+v*.28):.0f} {y(i/cols*2-1, v):.0f}" for i in range(cols + 1))
+        o += f'<path d="M{d}" class="ml" style="animation-delay:-{(filas-k)*.45:.2f}s"/>'
+    for i in range(cols + 1):
+        u = i / cols * 2 - 1
+        d = "L".join(f"{cx+u*ancho*(1+k/(filas-1)*.28):.0f} {y(u, k/(filas-1)):.0f}" for k in range(filas))
+        o += f'<path d="M{d}" stroke-opacity=".3"/>'
+    return f'<g fill="none" stroke="#7C8FE8" stroke-width="1.3">{o}</g>'
+
 def banner(movil):
-    w, h = (600, 660) if movil else (1200, 460)
-    r = random.Random(4)
-    suelo = h - 92
-    est = "".join(f'<circle cx="{r.random()*w:.0f}" cy="{r.random()*(suelo-120):.0f}" r="{r.choice((.9,1.2,1.7,2.2))}" fill="{NIEVE}" class="es" style="animation-delay:-{r.random()*6:.1f}s"/>' for _ in range(70 if movil else 110))
-    vx = 170 if movil else 815
-    cono, nieve = volcan(vx, suelo - (190 if movil else 158), suelo + 30, 250 if movil else 330)
-    tx, ty = (485, suelo - 128) if movil else (1040, suelo - 172)   # torre del vigía
-    esc = .85 if movil else 1.1
-    haz = f'<g transform="translate({tx} {ty})"><g class="mv haz"><path d="M0 0L-1300 -150L-1300 130Z" fill="url(#haz)"/></g><circle r="64" fill="url(#halo)" class="faro"/></g>'
-    torre = (f'<g transform="translate({tx} {ty}) scale({esc})"><path d="M-15 24L-26 210H26L15 24Z" fill="#070B1B"/><path d="M-19 96H19M-23 158H23" stroke="{INDIGO}" stroke-width="5"/>'
-             f'<path d="M-24 24H24V17H-24Z" fill="#070B1B"/><rect x="-14" y="-15" width="28" height="32" fill="{ORO}" class="faro"/><path d="M-14 -15V17M0 -15V17M14 -15V17" stroke="#070B1B" stroke-width="3"/><path d="M-22 -15L0 -38L22 -15Z" fill="#070B1B"/></g>')
-    # nombre: cada letra se enciende al pasar la luz
-    z, x0 = (92, 44) if movil else (116, 64)
-    lineas = [("Alejandro", 150), ("Ojeda", 238)] if movil else [("Alejandro Ojeda", 172)]
+    w, h = (600, 860) if movil else (1200, 500)
+    r = random.Random(4); z, x0 = (92, 40) if movil else (92, 56)
+    lineas = [("Alejandro", 122), ("Ojeda", 208)] if movil else [("Alejandro Ojeda", 138)]
     nom, i = "", 0
     for s, y in lineas:
         x = x0
         for ch in s:
             if ch != " ":
-                nom += f'<path d="{F[800].letra(ch, x, y, z)}" class="lt" style="animation-delay:{.25+i*.09:.2f}s,{2.4+i*.14:.2f}s"/>'
-                i += 1
+                nom += f'<path d="{F[800].letra(ch, x, y, z)}" class="lt" style="animation-delay:{.25+i*.09:.2f}s,{2.4+i*.14:.2f}s"/>'; i += 1
             x += F[800].ancho(ch, z)
     frases = ["Construyo productos full-stack", "Detecto phishing con Vigía IESS", "Creo mundos 3D para aprender", "Conecto sistemas distribuidos", "Hago marketing en Sweet and Waffles"]
-    zf, yf = (30, 296) if movil else (35, 232)
-    fr, css, n, dur = "", "", len(frases), 20
+    zf, yf = (30, 262) if movil else (33, 194)
+    fr, n, dur = "", len(frases), 20
     for k, s in enumerate(frases):
-        aw = F[500].ancho(s, zf) + 8
-        fr += (f'<g class="fr" style="animation-delay:{k*dur/n - (0 if k else 0)}s"><clipPath id="c{k}"><rect x="{x0}" y="{yf-40}" width="{aw:.0f}" height="54" class="tp" style="animation-delay:{k*dur/n}s"/></clipPath>'
+        fr += (f'<g class="fr" style="animation-delay:{k*dur/n}s"><clipPath id="c{k}"><rect x="{x0}" y="{yf-40}" width="{F[500].ancho(s, zf)+8:.0f}" height="54" class="tp" style="animation-delay:{k*dur/n}s"/></clipPath>'
                f'<g clip-path="url(#c{k})">{T(s, x0, yf, zf, "#FFE3A1")}</g></g>')
-    tele, ct = teleferico(-30, suelo + 8, vx - (60 if movil else 90), suelo - (118 if movil else 78))
-    css = (LZ + ct + ".es{animation:es 6s ease-in-out infinite}@keyframes es{50%{opacity:.15}}"
+    ed, ce = ventana(40, 304, 520, 270, 23, 32, 16) if movil else ventana(822, 40, 338, 224, 17.5, 25, 16)
+    # placa: servidores, procesador y base de datos unidos por pistas con datos viajando
+    if movil:
+        sue = 822; cx, cy, l = 300, 722, 92
+        piezas = rack(36, sue, 120, 6, 2) + base_datos(504, sue - 14, 52, 4)
+        pistas = ["M156 672H206L226 692H242", "M156 722H242", "M156 790H196L226 752H242", "M358 692H392L412 712H452", "M358 722H400L420 742H452", "M358 752H384L412 782H452"]
+        sueltas = ["M300 664V628L320 608V590", "M282 664V640L262 620V590", "M318 780V808L338 828V870", "M282 780V812L262 832V870"]
+        mal = malla(300, 420, 640, 330)
+    else:
+        sue = 462; cx, cy, l = 600, 372, 104
+        piezas = rack(56, sue, 118, 6, 2) + rack(184, sue, 118, 5, 7) + base_datos(918, sue - 14, 54, 5)
+        # portátil que recibe el resultado
+        piezas += (f'<rect x="1024" y="346" width="132" height="88" rx="8" fill="#0B1230" stroke="#4A5BA8" stroke-width="3"/><path d="M1006 440H1174L1164 456H1016Z" fill="#4A5BA8"/>'
+                   + "".join(f'<rect x="{1040+k*21}" y="{420-a}" width="13" height="{a}" rx="2" fill="{c}" class="bar" style="animation-delay:-{k*.4}s"/>' for k, (a, c) in enumerate(((22, CIAN), (38, ORO), (30, VERDE), (54, ORO), (46, CIAN)))))
+        pistas = ["M302 346H420L450 332H537", "M302 372H537", "M302 420H400L432 392H537", "M302 446H440L474 412H537", "M663 332H740L772 362H864", "M663 372H752L776 392H864", "M663 412H730L764 440H864", "M972 392H1022"]
+        sueltas = ["M580 309V276L560 256V226", "M620 309V286L650 256H720", "M640 309V298L664 276H790", "M560 435V462L540 482V510", "M600 435V510", "M640 435V466L660 486V510"]
+        mal = malla(560, 196, 430, 620)
+    red = "".join(f'<path d="{d}" stroke="#33438C" stroke-width="3"/>' for d in pistas + sueltas)
+    red += "".join(f'<path d="{d}" pathLength="100" stroke="{(ORO, CIAN, VERDE)[k%3]}" stroke-width="3.5" class="dato" style="animation-delay:-{k*.73:.2f}s;animation-duration:{2.6+(k%4)*.5}s"/>' for k, d in enumerate(pistas + sueltas))
+    red += "".join(f'<circle cx="{x}" cy="{y}" r="6" fill="{NOCHE}" stroke="{ORO}" stroke-width="2.5" class="lat"/>' for x, y in (((320, 590), (262, 590)) if movil else ((560, 226), (720, 256), (790, 276))))
+    puntos = "".join(f'<circle cx="{r.random()*w:.0f}" cy="{r.random()*h*.62:.0f}" r="{r.choice((.9,1.3,1.8))}" fill="{NIEVE}" class="es" style="animation-delay:-{r.random()*6:.1f}s"/>' for _ in range(60 if movil else 90))
+    css = (ce + ".es{animation:es 6s ease-in-out infinite}@keyframes es{50%{opacity:.12}}"
         f".lt{{fill:{NIEVE};animation:entra .9s cubic-bezier(.2,.8,.2,1) both,brilla 9s ease-in-out infinite}}"
         "@keyframes entra{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}"
         f"@keyframes brilla{{0%,14%,100%{{fill:{NIEVE}}}6%{{fill:{ORO}}}}}"
         f".fr{{opacity:0;animation:fr {dur}s linear infinite}}@keyframes fr{{0%,{100/n-.6:.1f}%{{opacity:1}}{100/n:.1f}%,100%{{opacity:0}}}}"
         f".tp{{transform-box:fill-box;transform-origin:left;animation:tp {dur}s steps(60) infinite}}@keyframes tp{{0%{{transform:scaleX(0)}}7%,18%{{transform:scaleX(1)}}19.8%,100%{{transform:scaleX(0)}}}}"
-        ".haz{animation:haz 11s ease-in-out infinite alternate}@keyframes haz{from{transform:rotate(-7deg)}to{transform:rotate(38deg)}}"
-        ".faro{animation:faro 2.8s ease-in-out infinite}@keyframes faro{50%{opacity:.55}}"
-        ".fugaz{opacity:0;animation:fugaz 8s ease-in infinite}@keyframes fugaz{0%,70%{opacity:0;transform:none}73%{opacity:1}80%,100%{opacity:0;transform:translate(-330px,150px)}}"
-        ".niebla{animation:niebla 24s ease-in-out infinite alternate}@keyframes niebla{to{transform:translateX(130px)}}")
-    defs = (f'<linearGradient id="cielo" x2="0" y2="1"><stop stop-color="{NOCHE}"/><stop offset=".62" stop-color="{INDIGO}"/><stop offset=".84" stop-color="#6A3C62"/><stop offset="1" stop-color="{BRASA}"/></linearGradient>'
-        f'<linearGradient id="haz" x1="1" x2="0"><stop stop-color="{ORO}" stop-opacity=".55"/><stop offset=".5" stop-color="{ORO}" stop-opacity=".1"/><stop offset="1" stop-color="{ORO}" stop-opacity="0"/></linearGradient>'
-        f'<radialGradient id="halo"><stop stop-color="{ORO}" stop-opacity=".8"/><stop offset="1" stop-color="{ORO}" stop-opacity="0"/></radialGradient>'
-        f'<linearGradient id="nb"><stop stop-color="{NIEVE}" stop-opacity="0"/><stop offset=".5" stop-color="{NIEVE}" stop-opacity=".13"/><stop offset="1" stop-color="{NIEVE}" stop-opacity="0"/></linearGradient>')
-    fx = w * .62
-    cuerpo = (f'<rect width="{w}" height="{h}" fill="url(#cielo)"/>{est}'
-        f'<path d="M{fx} 40l70 -32" stroke="{NIEVE}" stroke-width="2.5" stroke-linecap="round" class="mv fugaz"/>'
-        f'<path d="{cono}" fill="#2B2F63"/><path d="{nieve}" fill="{NIEVE}" opacity=".9"/>'
-        f'<ellipse cx="{w*.4}" cy="{suelo-22}" rx="{w*.42}" ry="16" fill="url(#nb)" class="mv niebla"/>'
-        f'<path d="{sierra(w, suelo+4, 62, 95, 8)}" fill="#1A1F49"/>{tele}'
-        f'<path d="{sierra(w, suelo+38, 36, 70, 3)}" fill="#10153A"/>{haz}{torre}'
-        f'<path d="{sierra(w, suelo+62, 22, 60, 9)}" fill="#0A0E27"/>{luces(w, suelo+42, h-6, 90 if movil else 170, 5)}{nom}{fr}')
-    svg(f"banner{'-movil' if movil else ''}.svg", w, h, "Alejandro Ojeda. Noche en Quito con el Cotopaxi, el teleférico y la torre de un vigía", cuerpo, css, defs)
+        ".dato{stroke-dasharray:14 86;stroke-linecap:round;animation:dato 3s linear infinite}@keyframes dato{from{stroke-dashoffset:114}to{stroke-dashoffset:14}}"
+        ".led{animation:led 1.6s steps(2,jump-none) infinite}@keyframes led{to{opacity:.18}}"
+        ".lat{animation:lat 2.6s ease-in-out infinite}@keyframes lat{50%{opacity:.35}}.nuc{animation:nuc 2.6s ease-in-out infinite}@keyframes nuc{50%{fill:#FFE7A8}}"
+        ".ml{stroke-opacity:.28;animation:ml 4.05s linear infinite}@keyframes ml{0%{stroke-opacity:.95;stroke:#F2C14E}30%,100%{stroke-opacity:.28}}"
+        ".bar{transform-box:fill-box;transform-origin:bottom;animation:bar 2.4s ease-in-out infinite}@keyframes bar{50%{transform:scaleY(.45)}}")
+    defs = (f'<linearGradient id="cielo" x2="0" y2="1"><stop stop-color="{NOCHE}"/><stop offset="1" stop-color="#18225A"/></linearGradient>'
+        f'<radialGradient id="halo"><stop stop-color="{ORO}" stop-opacity=".5"/><stop offset="1" stop-color="{ORO}" stop-opacity="0"/></radialGradient>')
+    cuerpo = f'<rect width="{w}" height="{h}" fill="url(#cielo)"/>{puntos}<g opacity=".55">{mal}</g><g fill="none" stroke-linejoin="round">{red}</g>{piezas}{chip(cx, cy, l)}{ed}{nom}{fr}'
+    svg(f"banner{'-movil' if movil else ''}.svg", w, h, "Alejandro Ojeda. Un programa se escribe solo mientras los datos viajan entre servidores, un procesador y una base de datos", cuerpo, css, defs)
 
 # ---------- Vigía IESS ----------
 def vigia(movil):
@@ -276,6 +347,7 @@ def amanecer(movil):
          f'<path d="{cono}" fill="#8A5377"/><path d="{nieve}" fill="#FFF6EC"/><path d="{sierra(w, s+8, 46, 95, 8)}" fill="#6B3F68"/>{tele}<path d="{sierra(w, s+42, 28, 70, 3)}" fill="#45294F"/>')
     svg(f"amanecer{'-movil' if movil else ''}.svg", w, h, "Amanece en Quito junto al Cotopaxi y el teleférico", c, css, f'<linearGradient id="c" x2="0" y2="1"><stop stop-color="#5B5FA8"/><stop offset=".45" stop-color="#E88E7D"/><stop offset=".8" stop-color="#FFD08A"/></linearGradient><radialGradient id="h"><stop stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>')
 
-for m in (False, True):
-    banner(m); vigia(m); hackaton(m); amanecer(m)
-folio(); geokipu(); educosmos(); museo(); waffles()
+if __name__ == "__main__":
+    for m in (False, True):
+        banner(m); vigia(m); hackaton(m); amanecer(m)
+    folio(); geokipu(); educosmos(); museo(); waffles()
