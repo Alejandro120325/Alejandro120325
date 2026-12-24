@@ -31,7 +31,7 @@ def leer():
     return d
 
 def contador(n, x, y, z, color, idc):
-    """Cifra que gira como un cuentakilómetros hasta su valor."""
+    """Cifra que da una vuelta completa, como un cuentakilómetros. Empieza y termina en su valor real."""
     f, o, css = F[800], "", ""
     alto = z * 1.1
     cifra = max(f.ancho(c, z) for c in "0123456789")
@@ -39,8 +39,8 @@ def contador(n, x, y, z, color, idc):
         if not ch.isdigit():
             o += arte.T(ch, x, y, z, color, 800); x += f.ancho(ch, z); continue
         v, c = int(ch), f"{idc}{k}"
-        tira = "".join(arte.T(str(q % 10), x + cifra / 2, y - q * alto, z, color, 800, "m") for q in range(10 + v + 1))
-        css += f"@keyframes {c}{{0%{{transform:none}}{14+k*4}%,100%{{transform:translateY({(10+v)*alto:.1f}px)}}}}.{c}{{animation:{c} 14s cubic-bezier(.2,.75,.2,1) infinite}}"
+        tira = "".join(arte.T(str((v + q) % 10), x + cifra / 2, y - q * alto, z, color, 800, "m") for q in range(11))
+        css += f"@keyframes {c}{{0%,2%{{transform:none}}{14+k*4}%,100%{{transform:translateY({10*alto:.1f}px)}}}}.{c}{{animation:{c} 14s cubic-bezier(.2,.75,.2,1) infinite}}"
         o += f'<clipPath id="{c}"><rect x="{x:.1f}" y="{y-z*.86:.1f}" width="{cifra:.1f}" height="{z*1.02:.1f}"/></clipPath><g clip-path="url(#{c})"><g class="{c}">{tira}</g></g>'
         x += cifra
     return o, css
@@ -88,7 +88,7 @@ def panel(d, movil):
         c += T(n, lx + 27, ly, zl) + T(f"{p:.1f} %".replace(".", ","), lx + 27 + F[500].ancho(n, zl) + 10, ly, zl, SUAVE)
     h = by + bh + 42 + ((len(d["lang"]) - 1) // cols) * paso + 38
     css += (".pista{stroke:#33438C;stroke-width:3;fill:none}.dato{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:14 86;animation:dato 3.4s linear infinite}.largo{stroke-dasharray:7 93}@keyframes dato{from{stroke-dashoffset:114}to{stroke-dashoffset:14}}"
-            f".crece{{transform-box:fill-box;transform-origin:left;animation:crece 14s cubic-bezier(.2,.75,.2,1) infinite}}@keyframes crece{{0%{{transform:scaleX(0)}}18%,100%{{transform:none}}}}"
+            f".crece{{transform-box:fill-box;transform-origin:left;animation:crece 2.5s cubic-bezier(.2,.75,.2,1)}}@keyframes crece{{from{{transform:scaleX(0)}}}}"
             f".pasa{{animation:pasa 5s ease-in-out infinite}}@keyframes pasa{{40%,100%{{transform:translateX({bw+320}px)}}}}"
             )
     defs = f'<linearGradient id="fondo" x2="1" y2="1"><stop stop-color="{NOCHE}"/><stop offset="1" stop-color="#18225A"/></linearGradient><linearGradient id="brillo"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
