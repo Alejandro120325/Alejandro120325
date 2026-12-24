@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="./assets/profile-header-animated.svg" alt="Banner animado de Alejandro Ojeda — Ingeniería de software" width="100%" />
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/banner-movil.svg" />
+    <img src="./assets/arte/banner.svg" alt="Alejandro Ojeda: noche en Quito con el Cotopaxi, el teleférico y la torre de un vigía" width="100%" />
+  </picture>
 </p>
 
 <h1 align="center">Hola, soy Jairo Alejandro Ojeda Herrera 👋</h1>
@@ -62,12 +65,22 @@ const alejandro = {
 ## ⚡ Engineering control room
 
 <p align="center">
-  <img src="./assets/engineering-control-room.svg" alt="Panel animado de ingeniería con pipeline, arquitectura, stack y proyectos" width="100%" />
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/engineering-control-room-movil.svg" />
+    <img src="./assets/engineering-control-room.svg" alt="Panel animado de ingeniería con pipeline, arquitectura, stack y proyectos" width="100%" />
+  </picture>
 </p>
 
 <p align="center"><sub>Una visualización animada de cómo convierto contexto en arquitectura, código verificado e impacto.</sub></p>
 
 ## 🏆 Logro destacado
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/hackaton-movil.svg" />
+    <img src="./assets/arte/hackaton.svg" alt="Top 2 del Reto 1: de 11 equipos, seis finalistas y dos por reto" width="100%" />
+  </picture>
+</p>
 
 <table>
   <tr>
@@ -85,7 +98,10 @@ const alejandro = {
 ### 🛡️ Vigía IESS — Detección de phishing explicable y accesible
 
 <p align="center">
-  <a href="https://github.com/Alejandro120325/vigia-iess"><img src="./assets/vigia-iess.png" alt="Pantalla principal de Vigía IESS" width="100%" /></a>
+  <a href="https://github.com/Alejandro120325/vigia-iess"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/vigia-movil.svg" />
+    <img src="./assets/arte/vigia.svg" alt="Vigía IESS revisa un correo de práctica, señala seis indicios y concluye que es phishing" width="100%" />
+  </picture></a>
 </p>
 
 Prototipo educativo que revisa correos sospechosos (PDF, EML o texto) y explica **por qué** podrían ser phishing. Creado en equipo para la hackatón del IESS.
@@ -94,6 +110,12 @@ Prototipo educativo que revisa correos sospechosos (PDF, EML o texto) y explica 
 - **Privacidad por diseño:** todo se procesa localmente, sin visitar enlaces ni ejecutar adjuntos.
 - **Accesibilidad:** avatar 3D, lector de voz, alto contraste y ajuste del tamaño del texto.
 - **Calidad:** pruebas automatizadas en GitHub Actions para Python 3.10, 3.11 y 3.12.
+
+<details>
+<summary><strong>Ver la aplicación</strong></summary>
+<br />
+<img src="./assets/vigia-iess.png" alt="Pantalla principal de Vigía IESS" width="100%" />
+</details>
 
 `Python` · `Flask` · `scikit-learn` · `ONNX Runtime` · `JavaScript` · `GitHub Actions`
 
@@ -105,6 +127,13 @@ Prototipo educativo que revisa correos sospechosos (PDF, EML o texto) y explica 
 
 ### 📚 FOLIO — Librería digital full-stack
 
+<p align="center">
+  <a href="https://alejandro120325.github.io/FOLIO/"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/folio-movil.svg" />
+    <img src="./assets/arte/folio.svg" alt="Un libro abierto pasa sus páginas entre dos estantes" width="100%" />
+  </picture></a>
+</p>
+
 Catálogo y carrito, autenticación JWT, roles, dashboards, búsqueda inteligente y una experiencia visual 3D construida con Three.js y GSAP.
 
 `JavaScript` · `Node.js` · `Express` · `PostgreSQL` · `Three.js` · `GSAP`
@@ -114,6 +143,13 @@ Catálogo y carrito, autenticación JWT, roles, dashboards, búsqueda inteligent
 ---
 
 ### 📍 GeoKipu — Ubicación compartida con consentimiento
+
+<p align="center">
+  <a href="https://github.com/Alejandro120325/app-ubicacion-quito"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/geokipu-movil.svg" />
+    <img src="./assets/arte/geokipu.svg" alt="Un mapa traza la ruta entre tres personas" width="100%" />
+  </picture></a>
+</p>
 
 Aplicación web y móvil para grupos de confianza, con privacidad por diseño, GPS, mapas, bitácora, alertas y gestión de integrantes.
 
@@ -125,6 +161,13 @@ Aplicación web y móvil para grupos de confianza, con privacidad por diseño, G
 
 ### 🪐 EduCosmos 4 — Aprendizaje inmersivo del Sistema Solar
 
+<p align="center">
+  <a href="https://github.com/Alejandro120325/Sistema-Solar"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/educosmos-movil.svg" />
+    <img src="./assets/arte/educosmos.svg" alt="Seis planetas giran alrededor del Sol" width="100%" />
+  </picture></a>
+</p>
+
 Plataforma educativa alineada con el ODS 4: exploración 3D, perfiles, minijuegos, ranking, bitácora y administración de usuarios.
 
 `Java` · `JSP / Servlets` · `PostgreSQL` · `Three.js` · `Maven / Tomcat`
@@ -134,6 +177,13 @@ Plataforma educativa alineada con el ODS 4: exploración 3D, perfiles, minijuego
 ---
 
 ### 🏛️ Museo Alberto Mena Caamaño — Experiencia cultural interactiva
+
+<p align="center">
+  <a href="https://alejandro120325.github.io/MUSEO/"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/museo-movil.svg" />
+    <img src="./assets/arte/museo.svg" alt="La luz recorre una galería de bustos" width="100%" />
+  </picture></a>
+</p>
 
 Recorrido web responsivo con narrativa visual, galería multimedia, evaluación interactiva, temas claro/oscuro y animaciones cinematográficas.
 
@@ -159,6 +209,13 @@ Recorrido web responsivo con narrativa visual, galería multimedia, evaluación 
 ## 💼 Experiencia
 
 ### 🧇 Sweet and Waffles — Marketing y publicidad
+
+<p align="center">
+  <a href="https://www.instagram.com/sweetandwaffles/"><picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/waffles-movil.svg" />
+    <img src="./assets/arte/waffles.svg" alt="Waffles con miel y una lluvia de grageas" width="100%" />
+  </picture></a>
+</p>
 
 Trabajo en el área de marketing y publicidad de esta pastelería.
 
@@ -249,4 +306,12 @@ Si quieres conversar sobre desarrollo web, sistemas, diseño de producto o const
 <sub>Diseñado y mantenido con disciplina desde Quito, Ecuador.</sub>
 
 </div>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/arte/amanecer-movil.svg" />
+    <img src="./assets/arte/amanecer.svg" alt="Amanece en Quito junto al Cotopaxi" width="100%" />
+  </picture>
+</p>
+
 
