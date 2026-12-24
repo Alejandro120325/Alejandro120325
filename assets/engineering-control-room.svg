@@ -61,7 +61,7 @@
     @keyframes blink{50%{opacity:0}}@keyframes type{0%,10%{transform:translateX(-178px)}45%,88%{transform:translateX(0)}100%{transform:translateX(-178px)}}
     @keyframes ticker{to{transform:translateX(-590px)}}
     @keyframes spark{0%,100%{opacity:.15}45%{opacity:1}}
-    @media (prefers-reduced-motion:reduce){.scan-beam,.grid-flow,.signal,.orbit,.orbit-reverse,.pulse,.packet-a,.packet-b,.draw,.bar,.cursor,.terminal,.radar,.ticker,.spark{animation:none!important}.terminal{transform:none}.ticker{transform:none}}
+    @media (prefers-reduced-motion:reduce){.scan-beam,.orbit,.orbit-reverse,.packet-a,.packet-b,.radar,.ticker{animation:none!important}.scan-beam,.packet-a,.packet-b{opacity:0}}
   </style>
 
   <rect width="1200" height="500" rx="22" fill="url(#bg)"/>

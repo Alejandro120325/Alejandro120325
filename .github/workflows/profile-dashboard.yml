@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - ".github/workflows/profile-dashboard.yml"
+      - "scripts/telemetria.py"
 
 concurrency:
   group: profile-dashboard
@@ -86,6 +87,13 @@ jobs:
         with:
           name: profile-dashboard-assets
           path: assets/generated
+
+      - name: Build the full-width telemetry panel
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arte"
+          "$RUNNER_TEMP/arte/bin/pip" install --quiet fonttools==4.69.1
+          "$RUNNER_TEMP/arte/bin/python" scripts/telemetria.py
 
       - name: Commit refreshed assets
         shell: bash
