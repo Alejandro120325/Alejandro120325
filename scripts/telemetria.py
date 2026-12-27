@@ -1,103 +1,104 @@
-"""Une las tarjetas de assets/generated en un panel a todo el ancho del README.
+"""Dibuja el panel de actividad del README con datos reales de GitHub.
 
-Lee github-stats.svg, contribution-streak.svg y top-languages.svg, que genera la
-acción "Refresh profile dashboard", y escribe telemetria.svg y telemetria-movil.svg.
-Si una tarjeta cambia de formato, falla y el panel anterior se conserva.
+Lee los archivos que genera cada día la acción "Refresh profile dashboard" en
+assets/generated (estadísticas, rachas, lenguajes y calendario) y escribe
+telemetria.svg y telemetria-movil.svg. Si alguno cambia de formato, falla y el
+panel anterior se conserva.
 """
-import html, pathlib, re
-import arte_perfil as arte
-from arte_perfil import ALERTA, CIAN, F, INDIGO, NIEVE, NOCHE, ORO, SUAVE, VERDE
+import datetime, html, re
+from galeria import *
 
-GEN = pathlib.Path(__file__).resolve().parent.parent / "assets" / "generated"
-arte.OUT = GEN
-
-def T(s, x, y, z, color=NIEVE, peso=500, ancla="i", extra=""):
-    s = "".join(c for c in s if ord(c) in F[peso].c)
-    return arte.T(s, x, y, z, color, peso, ancla, extra)
+GEN = RAIZ / "assets" / "generated"
+MESES = "ene feb mar abr may jun jul ago sep oct nov dic".split()
 
 def leer():
-    st = (GEN / "github-stats.svg").read_text(encoding="utf-8")
-    d = {}
+    st = (GEN / "github-stats.svg").read_text(encoding="utf-8"); d = {}
     for k in ("stars", "commits", "prs", "issues", "contribs"):
-        d[k] = re.search(rf'data-testid="{k}"[^>]*>\s*([^<]+?)\s*<', st).group(1)
+        m = re.search(rf'data-testid="{k}"[^>]*>\s*([^<]+?)\s*<', st)
+        if not m: raise SystemExit(f"Falta {k} en github-stats.svg")
+        d[k] = m.group(1)
     tx = [html.unescape(t).strip() for t in re.findall(r"<text[^>]*>\s*([^<]*?)\s*</text>", (GEN / "contribution-streak.svg").read_text(encoding="utf-8"))]
     if len(tx) != 9 or tx[1] != "Contribuciones Totales" or tx[3] != "Racha Actual" or tx[7] != "Racha Más Larga":
         raise SystemExit(f"Formato inesperado en contribution-streak.svg: {tx}")
     d.update(total=tx[0], desde=tx[2].split(" - ")[0], actual=tx[5], larga=tx[6], rango=tx[8].replace(" - ", " al "))
     la = (GEN / "top-languages.svg").read_text(encoding="utf-8")
-    d["lang"] = [(c, html.unescape(n), float(p)) for c, n, p in re.findall(r'<circle[^>]*fill="(#[0-9a-fA-F]{3,6})"[^>]*/>\s*<text data-testid="lang-name"[^>]*>\s*(.+?) ([\d.]+)%\s*</text>', la)]
-    if not d["lang"]:
-        raise SystemExit("No se encontraron lenguajes en top-languages.svg")
+    d["lang"] = [(html.unescape(n), float(p)) for n, p in re.findall(r'<text data-testid="lang-name"[^>]*>\s*(.+?) ([\d.]+)%\s*</text>', la)]
+    if not d["lang"]: raise SystemExit("No se encontraron lenguajes en top-languages.svg")
+    sn = (GEN / "contribution-snake.svg").read_text(encoding="utf-8")
+    nivel = {c: int(n) for c, n in re.findall(r"\.c\.(\w+)\{fill:var\(--c(\d)\)", sn)}
+    dias = [(int(x) // 16, int(y) // 16, nivel.get(c, 0)) for c, x, y in re.findall(r'<rect class="c ?(\w*)" x="(\d+)" y="(\d+)"', sn)]
+    if len(dias) < 360 or max(y for _, y, _ in dias) != 6 or not any(n for *_, n in dias): raise SystemExit("Formato inesperado en contribution-snake.svg")
+    d["dias"] = dias
     return d
 
-def contador(n, x, y, z, color, idc):
-    """Cifra que da una vuelta completa, como un cuentakilómetros. Empieza y termina en su valor real."""
-    f, o, css = F[800], "", ""
-    alto = z * 1.1
-    cifra = max(f.ancho(c, z) for c in "0123456789")
-    for k, ch in enumerate(n):
-        if not ch.isdigit():
-            o += arte.T(ch, x, y, z, color, 800); x += f.ancho(ch, z); continue
-        v, c = int(ch), f"{idc}{k}"
-        tira = "".join(arte.T(str((v + q) % 10), x + cifra / 2, y - q * alto, z, color, 800, "m") for q in range(11))
-        css += f"@keyframes {c}{{0%,2%{{transform:none}}{14+k*4}%,100%{{transform:translateY({10*alto:.1f}px)}}}}.{c}{{animation:{c} 14s cubic-bezier(.2,.75,.2,1) infinite}}"
-        o += f'<clipPath id="{c}"><rect x="{x:.1f}" y="{y-z*.86:.1f}" width="{cifra:.1f}" height="{z*1.02:.1f}"/></clipPath><g clip-path="url(#{c})"><g class="{c}">{tira}</g></g>'
-        x += cifra
-    return o, css
+def calendario(dias, x, y, c, desde, hasta, hoy):
+    """Una casilla por día y una columna por semana, con el mes encima de su primera semana completa."""
+    ult = max(s for s, *_ in dias); fin = max(f for s, f, _ in dias if s == ult)
+    o, previo, libre = "", None, -99
+    for s in range(desde, hasta):
+        dom = hoy - datetime.timedelta(days=(ult - s) * 7 + fin)
+        if dom.month != previo and previo is not None or (s == desde and dom.day <= 14):
+            px = x + (s - desde) * c
+            if px - libre > 44 and hasta - s > 1: o += T(MESES[dom.month - 1], px, y - 12, 21, SUAVE); libre = px
+        previo = dom.month
+    l = c * .8
+    for k, color in enumerate(NIVELES):
+        d = "".join(f"M{x+(s-desde)*c:.1f} {y+f*c:.1f}h{l:.1f}v{l:.1f}h-{l:.1f}z" for s, f, n in dias if n == k and desde <= s < hasta)
+        if d: o += f'<path d="{d}" fill="{color}" stroke="{color}" stroke-width="{c*.12:.1f}" stroke-linejoin="round"/>'
+    # Un destello recorre las semanas, solo por encima de las casillas.
+    todas = "".join(f"M{x+(s-desde)*c:.1f} {y+f*c:.1f}h{l:.1f}v{l:.1f}h-{l:.1f}z" for s, f, _ in dias if desde <= s < hasta)
+    an = (hasta - desde) * c
+    return o + f'<clipPath id="dias{desde}"><path d="{todas}"/></clipPath><g clip-path="url(#dias{desde})"><rect x="{x-160}" y="{y}" width="160" height="{7*c:.1f}" fill="url(#destello)" class="de" style="--r:{an+160:.0f}px"/></g>'
 
-def panel(d, movil):
-    w = 600 if movil else 1200
-    css, c = "", ""
-    grandes = [(d["commits"], "commits", "en total", ORO, "a"), (d["total"], "contribuciones", f'desde el {d["desde"]}', CIAN, "b"), (d["larga"], "días seguidos", 'racha más larga' if movil else f'racha más larga, {d["rango"]}', VERDE, "c")]
+def panel(d, movil, hoy):
+    w, mx = (600, 40) if movil else (1200, 56); an = w - 2 * mx; o = ""
     uno = lambda n, a, b: (n, a if n == "1" else b)
+    grandes = [(d["commits"], "commits en total"), (d["total"], f'contribuciones desde el {d["desde"]}'), (d["larga"], "días seguidos, mi racha más larga")]
     chicas = [uno(d["stars"], "estrella", "estrellas"), uno(d["prs"], "pull request", "pull requests"), uno(d["issues"], "issue", "issues"),
               uno(d["contribs"], "aporte a otro repo", "aportes a otros repos"), uno(d["actual"], "día de racha actual", "días de racha actual")]
+    chicas = [c for c in chicas if c[0] != "0"]
     if movil:
-        for k, (n, a, b, col, i) in enumerate(grandes):
-            y = 122 + k * 148
-            g, s = contador(n, 36, y, 104, col, i); c += g; css += s
-            tx = 262
-            c += T(a, tx, y - 38, 36, NIEVE, 800) + T(b, tx, y - 4, 22, SUAVE) + f'<path d="M36 {y+38}H564" class="pista"/><path d="M36 {y+38}H564" pathLength="100" stroke="{col}" class="dato" style="animation-delay:-{k}s"/>'
-        for k, (n, a) in enumerate(chicas):
-            x, y = 36 + (k % 2) * 270, 520 + (k // 2) * 56
-            c += T(n, x, y, 38, ORO, 800) + T(a, x + F[800].ancho(n, 38) + 11, y - 2, 23, SUAVE)
-        by, bx, bw, bh, cols, paso, zl = 714, 36, 528, 30, 2, 44, 23
+        for k, (n, a) in enumerate(grandes):
+            y = 98 + k * 92; o += f'<g class="ci" style="animation-delay:{k*.35}s">{T(n, mx, y, 64, "currentColor", "t")}</g>' + lineas(ls := parrafo(a, 27, 310), 224, y - 8 - (len(ls) - 1) * 26, 27, SUAVE, salto=1.25)
+        y = 364
     else:
-        for k, (n, a, b, col, i) in enumerate(grandes):
-            x = 56 + k * 376
-            g, s = contador(n, x, 148, 124, col, i); c += g; css += s
-            c += T(a, x + 2, 196, 34, NIEVE, 800) + T(b, x + 2, 228, 21, SUAVE)
-            if k: c += f'<path d="M{x-38} 52V228" class="pista"/><path d="M{x-38} 52V228" pathLength="100" stroke="{col}" class="dato" style="animation-delay:-{k}s"/>'
-        c += f'<path d="M56 262H1144" class="pista"/><path d="M56 262H1144" pathLength="100" stroke="{ORO}" class="dato largo"/>'
-        anchos = [F[800].ancho(n, 38) + 11 + F[500].ancho(a, 23) for n, a in chicas]
-        hueco, x = (1088 - sum(anchos)) / (len(chicas) - 1), 56
-        for (n, a), an in zip(chicas, anchos):
-            c += T(n, x, 316, 38, ORO, 800) + T(a, x + F[800].ancho(n, 38) + 11, 314, 23, SUAVE); x += an + hueco
-        by, bx, bw, bh, cols, paso, zl = 392, 56, 1088, 34, 4, 42, 23
-    c += T("Lenguajes más usados", bx, by - 16, 27, NIEVE, 800)
-    tot, x, tramos = sum(p for *_, p in d["lang"]), bx, ""
-    for col, _, p in d["lang"]:
-        an = bw * p / tot
-        tramos += f'<rect x="{x:.1f}" y="{by}" width="{an+.6:.1f}" height="{bh}" fill="{col}"/>'; x += an
-    c += (f'<clipPath id="barra"><rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="{bh/2}" class="crece"/></clipPath><rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="{bh/2}" fill="#18235A"/>'
-          f'<g clip-path="url(#barra)">{tramos}<rect x="{bx-160}" y="{by}" width="160" height="{bh}" fill="url(#brillo)" class="mv pasa"/></g>')
-    for k, (col, n, p) in enumerate(d["lang"]):
-        lx, ly = bx + (k % cols) * (bw / cols), by + bh + 42 + (k // cols) * paso
-        c += f'<circle cx="{lx+9}" cy="{ly-8}" r="8" fill="{col}" stroke="{NIEVE}" stroke-opacity=".55" stroke-width="1.5"/>'
-        n = "Jupyter" if n == "Jupyter Notebook" else n
-        c += T(n, lx + 27, ly, zl) + T(f"{p:.1f} %".replace(".", ","), lx + 27 + F[500].ancho(n, zl) + 10, ly, zl, SUAVE)
-    h = by + bh + 42 + ((len(d["lang"]) - 1) // cols) * paso + 38
-    css += (".pista{stroke:#33438C;stroke-width:3;fill:none}.dato{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:14 86;animation:dato 3.4s linear infinite}.largo{stroke-dasharray:7 93}@keyframes dato{from{stroke-dashoffset:114}to{stroke-dashoffset:14}}"
-            f".crece{{transform-box:fill-box;transform-origin:left;animation:crece 2.5s cubic-bezier(.2,.75,.2,1)}}@keyframes crece{{from{{transform:scaleX(0)}}}}"
-            f".pasa{{animation:pasa 5s ease-in-out infinite}}@keyframes pasa{{40%,100%{{transform:translateX({bw+320}px)}}}}"
-            )
-    defs = f'<linearGradient id="fondo" x2="1" y2="1"><stop stop-color="{NOCHE}"/><stop offset="1" stop-color="#18225A"/></linearGradient><linearGradient id="brillo"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        for k, (n, a) in enumerate(grandes): o += f'<g class="ci" style="animation-delay:{k*.35}s">{T(n, mx + k * 376, 124, 78, "currentColor", "t")}</g>' + lineas(parrafo(a, 25, 300), mx + k * 376, 168, 25, SUAVE)
+        y = 268
+    cols = max(s for s, *_ in d["dias"]) + 1
+    if movil:
+        mitad = (cols + 1) // 2; c = round((an + 4) / mitad, 2)
+        for a, b in ((0, mitad), (mitad, cols)): o += calendario(d["dias"], mx + 1, y, c, a, b, hoy); y = round(y + 7 * c + 52)
+        y -= 52
+    else: c = round((an + 4) / cols, 2); o += calendario(d["dias"], mx + 1, y, c, 0, cols, hoy); y = round(y + 7 * c)
+    y += 38; xl = w - mx - ancho("Más", 21)
+    o += T("Más", xl, y, 21, SUAVE) + "".join(f'<rect x="{xl-12-(5-i)*24:.1f}" y="{y-16}" width="18" height="18" rx="3" fill="{n}"/>' for i, n in enumerate(NIVELES)) + T("Menos", xl - 22 - 120, y, 21, SUAVE, "p", "f")
+    o += T("Contribuciones por día" if movil else "Contribuciones por día en el último año", mx, y, 21, SUAVE)
+    if movil:
+        y += 70
+        for k, (n, a) in enumerate(chicas): o += T(n, mx, y + k * 46, 27, ACENTO, "t") + T(a, mx + 60, y + k * 46, 26)
+        y += max(len(chicas) - 1, 0) * 46
+    else:
+        y += 74; anchos = [ancho(n, 31, "t") + 12 + ancho(a, 24) for n, a in chicas]; x = mx
+        for k, ((n, a), q) in enumerate(zip(chicas, anchos)):
+            if len(chicas) < 4: x = mx + k * 376          # alineadas con las cifras grandes
+            o += T(n, x, y, 31, ACENTO, "t") + T(a, x + ancho(n, 31, "t") + 12, y, 24); x += q + (an - sum(anchos)) / max(len(chicas) - 1, 1)
+    y += 78; o += T("Lenguajes más usados", mx, y, 27, TEXTO, "t"); y += 26
+    tot, x = sum(p for _, p in d["lang"]), mx; barra = ""
+    for (n, p), col in zip(d["lang"], TONOS): q = an * p / tot; barra += f'<rect x="{x:.1f}" y="{y}" width="{max(q-3, 1):.1f}" height="16" fill="{col}"/>'; x += q
+    o += f'<g clip-path="url(#barra)">{barra}</g>'; defs = f'<clipPath id="barra"><rect x="{mx}" y="{y}" width="{an}" height="16" rx="8" class="ba"/></clipPath><linearGradient id="destello"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    y += 16; g = 2 if movil else 4
+    for k, ((n, p), col) in enumerate(zip(d["lang"], TONOS)):
+        lx, ly = mx + (k % g) * an / g, y + 46 + (k // g) * 40; n = "Jupyter" if n == "Jupyter Notebook" else n
+        o += f'<circle cx="{lx+8:.1f}" cy="{ly-8}" r="8" fill="{col}"/>' + T(n, lx + 28, ly, 24) + T(f"{p:.1f} %".replace(".", ","), lx + 28 + ancho(n, 24) + 10, ly, 24, SUAVE)
+    h = y + 46 + ((len(d["lang"]) - 1) // g) * 40 + 46
+    css = (".de{animation:de 6s ease-in-out infinite}@keyframes de{70%,100%{transform:translateX(var(--r))}}"
+           f".ba{{transform-origin:{mx}px 0;animation:ba 9s cubic-bezier(.3,.7,.2,1) infinite}}@keyframes ba{{0%{{transform:scaleX(0)}}22%,100%{{transform:none}}}}"
+           f".ci{{color:{TEXTO};animation:ci 6s infinite}}@keyframes ci{{0%,30%,100%{{color:{TEXTO}}}12%{{color:{ACENTO}}}}}")
     tit = f'{d["commits"]} commits, {d["total"]} contribuciones, racha más larga de {d["larga"]} días'
-    arte.svg(f"telemetria{'-movil' if movil else ''}.svg", w, h, tit, f'<rect width="{w}" height="{h}" fill="url(#fondo)"/>{c}', css, defs)
+    documento(f"assets/generated/telemetria{'-movil' if movil else ''}.svg", w, h, tit, fondo(w, h) + o, css, defs=defs)
     return w, h
 
 if __name__ == "__main__":
-    datos = leer()
-    print(datos)
-    for m in (False, True):
-        print(panel(datos, m))
+    datos = leer(); print({k: v for k, v in datos.items() if k != "dias"}, len(datos["dias"]), "días")
+    hoy = datetime.datetime.now(datetime.timezone.utc).date()
+    for m in (False, True): print(panel(datos, m, hoy))

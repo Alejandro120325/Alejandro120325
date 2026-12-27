@@ -10,6 +10,7 @@ on:
     paths:
       - ".github/workflows/profile-dashboard.yml"
       - "scripts/telemetria.py"
+      - "scripts/galeria.py"
 
 concurrency:
   group: profile-dashboard
